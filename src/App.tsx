@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Activity, ArrowDownToLine, ArrowLeftRight, ArrowRight, AudioLines, BarChart3,
   Bookmark, CheckCircle2, ChevronDown, Clock3, FileText, Film, Gauge,
@@ -19,7 +19,7 @@ const nav: Array<{ id: View; label: string; icon: typeof Activity; group: string
   { id: "settings", label: "Setup & settings", icon: Settings2, group: "Workspace" },
 ];
 
-function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return <button aria-label={label} title={label} onClick={onClick} className="grid h-9 w-9 place-items-center rounded-xl border border-line bg-white/[0.03] text-slate-300 transition hover:border-lime-300/30 hover:bg-white/[0.07] hover:text-white">{children}</button>;
 }
 function EmptyState({ icon: Icon, title, detail, action }: { icon: typeof Film; title: string; detail: string; action?: React.ReactNode }) {

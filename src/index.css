@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; font-synthesis: none; text-rendering: optimizeLegibility; }
+* { box-sizing: border-box; }
+html { min-width: 320px; background: #090b10; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: #090b10; color: #eef2f8; font-family: "DM Sans", sans-serif; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+::selection { background: rgba(163,230,53,.25); color: white; }
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: #0c1017; }
+::-webkit-scrollbar-thumb { background: #293244; border-radius: 99px; }
+.glass { background: linear-gradient(145deg, rgba(22,29,41,.95), rgba(14,18,27,.94)); border: 1px solid rgba(129,145,170,.16); }
+.grid-glow { background-image: radial-gradient(rgba(163,230,53,.11) 1px, transparent 1px); background-size: 22px 22px; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #a3e635; outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .fade-in { animation: fade-in .35s ease both; }
+  @keyframes fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+}

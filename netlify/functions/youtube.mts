@@ -82,7 +82,7 @@ async function video(id: string) {
         publishedAt: text(basic.publish_date || basic.upload_date),
         views: Number.isFinite(Number(basic.view_count)) ? Number(basic.view_count) : null,
         likes: Number.isFinite(Number(basic.like_count)) ? Number(basic.like_count) : null,
-        comments: Number.isFinite(Number(basic.comment_count)) ? Number(basic.comment_count) : null,
+        comments: null,
         duration: basic.duration ? String(basic.duration) : "",
       },
     };
@@ -134,7 +134,7 @@ async function channel(id: string) {
   const client = await getClient();
   const profile = await client.getChannel(id);
   const feed = await profile.getVideos();
-  const title = text(profile.metadata?.title || profile.header?.title || profile.header?.author?.name) || "Channel";
+  const title = text(profile.metadata?.title) || "Channel";
   const items = (feed.videos || [])
     .map((node: any) => mapNode(node, "video"))
     .filter((item: any) => item.id && item.title)

@@ -35,6 +35,9 @@ jobs:
       - name: Build frontend and check TypeScript
         run: npm run build
 
+      - name: Validate Cloudflare Worker bundle
+        run: npx --yes wrangler@4 deploy --dry-run
+
       - name: Explain how to enable publishing
         if: ${{ env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == '' }}
         run: |

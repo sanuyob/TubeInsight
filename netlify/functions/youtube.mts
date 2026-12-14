@@ -26,7 +26,12 @@ async function search(q: string, type: string) {
   }), nextPageToken: data.nextPageToken };
 }
 async function video(id: string) {
-  requireKey();
+  if (!key()) {
+    const embed = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}&format=json`);
+    if (!embed.ok) throw new Error("Video metadata could not be loaded. Add YOUTUBE_API_KEY in Netlify to access full YouTube video details.");
+    const item = await embed.json();
+    return { video: { id, title: item.title || "YouTube video", description: "", thumbnail: item.thumbnail_url || "", channelTitle: item.author_name || "", publishedAt: "", views: 0, likes: 0, comments: 0, duration: "" } };
+  }
   const data = await yt("videos", { part: "snippet,statistics,contentDetails", id });
   const item = data.items?.[0];
   if (!item) throw new Error("YouTube video not found, unavailable or not accessible.");

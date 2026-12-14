@@ -6,7 +6,7 @@ import {
   Search, Send, Settings2, Share2, Sparkles, ThumbsUp, Users, Video,
   X, Youtube, Zap,
 } from "lucide-react";
-import { api, formatDate, formatNumber, parseYouTubeId, type Analysis, type CommentItem, type SearchItem, type TranscriptLine, type VideoInfo } from "./lib/api";
+import { api, formatDate, formatNumber, parseYouTubeId, parseYouTubePlaylistId, type Analysis, type CommentItem, type SearchItem, type TranscriptLine, type VideoInfo } from "./lib/api";
 
 type View = "overview" | "research" | "transcripts" | "comments" | "compare" | "audience" | "settings";
 const nav: Array<{ id: View; label: string; icon: typeof Activity; group: string }> = [
@@ -125,6 +125,23 @@ export default function App() {
   async function submitInput() {
     const id = parseYouTubeId(query);
     if (id) { await openVideo(id); return; }
+    const playlistId = parseYouTubePlaylistId(query);
+    if (playlistId) {
+      setBusy("Loading playlist");
+      setError("");
+      try {
+        const result = await api.playlist(playlistId);
+        setItems(result.items || []);
+        setQuery(result.title || query);
+        setSearchType("video");
+        setView("research");
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Could not load this playlist.");
+      } finally {
+        setBusy("");
+      }
+      return;
+    }
     await runSearch();
   }
   async function openItem(item: SearchItem) {
@@ -284,12 +301,12 @@ export default function App() {
             </>}
           </>}
           {view === "settings" && <>
-            <SectionHeading eyebrow="Connect your tools" title="Setup & settings" detail="TubeInsight keeps provider keys on the server. Add them to Netlify—not to the browser or GitHub repository."/>
+            <SectionHeading eyebrow="Integrations & platform" title="Setup & settings" detail="TubeInsight uses open-source YouTube integrations and Netlify AI Gateway. No borrowed API keys are used."/>
             <div className="grid gap-4 lg:grid-cols-2">
-              <IntegrationCard icon={Youtube} title="YouTube Data API v3" tag="Required for search" description="Enables video, channel and playlist search; view metadata; and public comment retrieval." steps={["Open Google Cloud Console and create or select a project.","Enable YouTube Data API v3 and create an API key.","Restrict the key to the YouTube Data API where possible.","In Netlify project settings, add YOUTUBE_API_KEY with Functions access.","Redeploy the site after saving the variable."]} link="https://console.cloud.google.com/apis/library/youtube.googleapis.com"/>
-              <IntegrationCard icon={Sparkles} title="OpenAI API" tag="Required for AI analysis" description="Enables grounded video summaries, cross-video comparisons, theme grouping and audience question extraction." steps={["Create an API key in your OpenAI platform account.","In Netlify project settings, add OPENAI_API_KEY with Functions access.","Optionally add OPENAI_MODEL (default: gpt-4o-mini).","Redeploy the site after saving the variable."]} link="https://platform.openai.com/api-keys"/>
-              <div className="glass rounded-2xl p-5 lg:col-span-2"><div className="flex items-start gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-sky-300/10 text-sky-200"><FileText size={19}/></div><div><h3 className="font-display font-semibold text-white">Transcript availability</h3><p className="mt-1 max-w-3xl text-xs leading-6 text-slate-400">TubeInsight attempts to retrieve public caption tracks directly from YouTube. Some videos do not have captions, and YouTube may block requests from cloud hosting. This can fail even when the rest of the application is configured correctly. The application will show the specific error instead of inventing a transcript.</p></div></div></div>
-              <div className="glass rounded-2xl p-5 lg:col-span-2"><h3 className="font-display font-semibold text-white">Project deployment</h3><p className="mt-2 text-xs leading-6 text-slate-400">GitHub repository: <a className="text-lime-200 underline underline-offset-4" href="https://github.com/sanuyob/TubeInsight" target="_blank" rel="noreferrer">sanuyob/TubeInsight</a></p><p className="text-xs leading-6 text-slate-400">Netlify project: <a className="text-lime-200 underline underline-offset-4" href="https://app.netlify.com/projects/tubeinsight-xbk8" target="_blank" rel="noreferrer">tubeinsight-xbk8</a></p><p className="mt-2 text-[11px] text-slate-500">Connect the GitHub repository to this Netlify project, use npm run build and publish dist. Once the repository connection is active, pushes to main can deploy automatically.</p></div>
+              <IntegrationCard icon={Youtube} title="YouTube.js" tag="No API key" description="Open-source JavaScript client for YouTube search, public video metadata, channels, playlists and public comment threads." steps={["Search, channel and playlist requests run from Netlify Functions.","No Google API key is required by this integration.","YouTube's internal endpoints are unofficial and can change or block cloud-hosted requests.","The app displays an error when YouTube does not return real data."]} link="https://github.com/LuanRT/YouTube.js"/>
+              <IntegrationCard icon={Sparkles} title="Netlify AI Gateway" tag="No separate OpenAI key" description="Uses Netlify's runtime-injected provider credentials through the official OpenAI SDK. AI usage consumes your team's Netlify credits." steps={["AI Gateway activates after the first successful production deploy.","AI Features must remain enabled for your Netlify team.","The analysis endpoint is rate-limited to reduce unexpected credit usage.","OPENAI_MODEL is optional; the default model is gpt-6-luna."]} link="https://docs.netlify.com/build/ai-gateway/"/>
+              <div className="glass rounded-2xl p-5 lg:col-span-2"><div className="flex items-start gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-sky-300/10 text-sky-200"><FileText size={19}/></div><div><h3 className="font-display font-semibold text-white">Transcript and access limits</h3><p className="mt-1 max-w-3xl text-xs leading-6 text-slate-400">Transcripts use public caption tracks and require no Google key. Some videos have no captions, and YouTube may block requests from cloud-hosting IP addresses. The same restrictions can affect YouTube.js search and comment retrieval. No sample or fabricated content is substituted.</p></div></div></div>
+              <div className="glass rounded-2xl p-5 lg:col-span-2"><h3 className="font-display font-semibold text-white">Project deployment</h3><p className="mt-2 text-xs leading-6 text-slate-400">GitHub repository: <a className="text-lime-200 underline underline-offset-4" href="https://github.com/sanuyob/TubeInsight" target="_blank" rel="noreferrer">sanuyob/TubeInsight</a></p><p className="text-xs leading-6 text-slate-400">Netlify project: <a className="text-lime-200 underline underline-offset-4" href="https://app.netlify.com/projects/tubeinsight-xbk8" target="_blank" rel="noreferrer">tubeinsight-xbk8</a></p><p className="mt-2 text-[11px] text-slate-500">Repository: main branch · Build: npm run build · Publish directory: dist. Pushes to main deploy automatically when the Netlify Git connection is active.</p></div>
             </div>
           </>}
           <footer className="mt-10 flex flex-col gap-2 border-t border-line pt-5 text-[10px] text-slate-600 sm:flex-row sm:items-center sm:justify-between"><span>TubeInsight · YouTube research, made clear.</span><span>Data availability depends on YouTube access, API quota and configured AI credentials.</span></footer>

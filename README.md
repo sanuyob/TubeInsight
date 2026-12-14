@@ -1,15 +1,14 @@
 # TubeInsight
 
-TubeInsight is a responsive YouTube research and audience-intelligence workspace. It supports YouTube video/channel/playlist search, video metadata, public captions, public comment sampling, AI summaries, video comparison and recurring audience themes.
+TubeInsight is a responsive YouTube research and audience-intelligence workspace for video search, public transcripts, public comments, comparisons and audience themes.
 
 ## Stack
 
-- React + TypeScript + Vite
-- Tailwind CSS + Lucide icons
+- React 18, TypeScript, Vite and Tailwind CSS
 - Netlify Functions for server-side integrations
-- YouTube Data API v3 for search, video details, playlists, channels and comments
-- YouTube public caption tracks for transcript retrieval (best-effort; YouTube may block automated cloud requests)
-- OpenAI Chat Completions API for summaries and analysis
+- [YouTube.js](https://github.com/LuanRT/YouTube.js) for YouTube search, video metadata, channel/playlist browsing and public comments
+- Public YouTube caption tracks for transcript extraction
+- [Netlify AI Gateway](https://docs.netlify.com/build/ai-gateway/) through the official OpenAI JavaScript SDK
 
 ## Run locally
 
@@ -18,29 +17,35 @@ npm install
 npm run dev
 ```
 
-For functions locally, install the Netlify CLI and run `netlify dev`. Create a local `.env` using `.env.example` values. Do not commit secrets.
+For Netlify Functions locally, install the Netlify CLI and run `netlify dev`. The AI Gateway does not provide runtime credentials until the project has had its first successful production deployment.
 
-## Required environment variables
+## Credentials
 
-Set these in Netlify Project configuration → Environment variables (Functions scope):
+No third-party or shared API keys are committed.
 
-- `YOUTUBE_API_KEY`: YouTube Data API v3 key. Enables search, video metadata, channel/playlist lookup and official public comment retrieval.
-- `OPENAI_API_KEY`: enables AI summaries, comparisons and theme/sentiment analysis.
-- `OPENAI_MODEL` (optional): defaults to `gpt-4o-mini`.
+- YouTube.js uses YouTube's internal endpoints and does not require a YouTube Data API key.
+- Public caption extraction does not require a Google API key.
+- Netlify AI Gateway can inject provider credentials at function runtime on supported credit-based plans; no separate OpenAI key is needed when AI Features are enabled for the team.
+- `OPENAI_MODEL` is optional and defaults to `gpt-6-luna`.
 
-The frontend never receives provider keys. The server functions read secrets through `Netlify.env.get()`.
+## Netlify deployment
 
-## Deploy
+Netlify project: `tubeinsight-xbk8`
 
-Connect this repository to the Netlify project `tubeinsight-xbk8`, set the environment variables above, and deploy. Build command: `npm run build`. Publish directory: `dist`.
+- Build command: `npm run build`
+- Publish directory: `dist`
+- Functions directory: `netlify/functions`
+- Production branch: `main`
 
-## Important limitations
+The first successful production deployment is required to activate Netlify AI Gateway. AI requests consume Netlify credits. The analysis endpoint is rate-limited to reduce abuse of the public endpoint.
 
-- Video search and official comments require a configured YouTube Data API key and available quota.
-- Captions are fetched from public YouTube caption tracks. Some videos have no captions, and YouTube may block requests from cloud IP addresses.
-- Comment analysis covers the comments successfully retrieved, not necessarily every comment on a video. The UI should be interpreted as a sample.
-- AI output is unavailable until an OpenAI key is configured.
-- Respect YouTube's terms, creator privacy, API quota and applicable copyright rules. Do not use this tool to republish videos or transcripts.
+## Provider and reliability limitations
+
+- YouTube.js is an open-source client for YouTube's internal API, not an official YouTube API. YouTube can change these endpoints, require additional verification, or block requests from data-centre IP addresses.
+- Transcript extraction only returns public caption tracks actually available for a video. Some videos have no captions. YouTube may block automated requests from cloud functions.
+- Comments are public threads retrieved from YouTube. The application retrieves a limited sample and does not claim it represents every viewer.
+- AI summaries and audience insights require a working Netlify AI Gateway runtime and available credits. If the gateway is unavailable, the app shows the provider error instead of generating pretend output.
+- No video or transcript is republished by TubeInsight. Respect YouTube's Terms of Service, applicable copyright, creator privacy and platform access controls.
 
 ## Project layout
 
@@ -53,5 +58,7 @@ netlify/
   functions/
     youtube.mts
     analyze.mts
+.github/workflows/
+  build.yml
 netlify.toml
 ```

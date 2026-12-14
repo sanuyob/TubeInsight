@@ -4,7 +4,7 @@ export type SearchItem = {
 };
 export type VideoInfo = {
   id: string; title: string; description: string; thumbnail: string; channelTitle: string;
-  publishedAt: string; views: number; likes: number; comments: number; duration?: string;
+  publishedAt: string; views: number | null; likes: number | null; comments: number | null; duration?: string;
 };
 export type TranscriptLine = { start: number; text: string };
 export type CommentItem = { id: string; author: string; text: string; likes: number; publishedAt: string };
@@ -40,8 +40,19 @@ export function parseYouTubeId(value: string): string | null {
   } catch { return null; }
   return null;
 }
-export function formatNumber(value: number): string {
-  if (!Number.isFinite(value)) return "—";
+export function parseYouTubePlaylistId(value: string): string | null {
+  const raw = value.trim();
+  if (/^(PL|UU|LL|FL|RD|OLAK5uy_)[a-zA-Z0-9_-]+$/.test(raw)) return raw;
+  try {
+    const url = new URL(raw);
+    if (!/(^|\\.)youtube\\.com$/.test(url.hostname) && !url.hostname.endsWith("youtu.be")) return null;
+    return url.searchParams.get("list");
+  } catch {
+    return null;
+  }
+}
+export function formatNumber(value: number | null): string {
+  if (value == null || !Number.isFinite(value)) return "—";
   return Intl.NumberFormat("en", { notation: value >= 10000 ? "compact" : "standard", maximumFractionDigits: 1 }).format(value);
 }
 export function formatDate(value: string): string {

@@ -45,7 +45,7 @@ export function parseYouTubePlaylistId(value: string): string | null {
   if (/^(PL|UU|LL|FL|RD|OLAK5uy_)[a-zA-Z0-9_-]+$/.test(raw)) return raw;
   try {
     const url = new URL(raw);
-    if (!/(^|\\.)youtube\\.com$/.test(url.hostname) && !url.hostname.endsWith("youtu.be")) return null;
+    if (!(url.hostname === "youtube.com" || url.hostname.endsWith(".youtube.com") || url.hostname === "youtu.be")) return null;
     return url.searchParams.get("list");
   } catch {
     return null;

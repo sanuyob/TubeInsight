@@ -15,7 +15,7 @@ export default async (req: Request, _context: Context) => {
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
   // Netlify injects OPENAI_* credentials. Vercel Functions provide an OIDC
   // token that authenticates to Vercel AI Gateway without a manually stored key.
-  const vercelGatewayToken = process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY;
+  const vercelGatewayToken = req.headers.get("x-vercel-oidc-token") || process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY;
   const netlifyGatewayAvailable = Boolean(process.env.OPENAI_API_KEY || process.env.OPENAI_BASE_URL);
   if (!netlifyGatewayAvailable && !vercelGatewayToken) {
     return json({

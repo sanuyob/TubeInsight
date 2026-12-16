@@ -13,11 +13,13 @@ type Input = {
 
 export default async (req: Request, _context: Context) => {
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
-  // Netlify AI Gateway injects OpenAI-compatible credentials at function runtime.
-  // The gateway becomes active after the first successful production deployment.
-  if (!process.env.OPENAI_API_KEY && !process.env.OPENAI_BASE_URL) {
+  // Netlify injects OPENAI_* credentials. Vercel Functions provide an OIDC
+  // token that authenticates to Vercel AI Gateway without a manually stored key.
+  const vercelGatewayToken = process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY;
+  const netlifyGatewayAvailable = Boolean(process.env.OPENAI_API_KEY || process.env.OPENAI_BASE_URL);
+  if (!netlifyGatewayAvailable && !vercelGatewayToken) {
     return json({
-      error: "Netlify AI Gateway is not active yet. It requires the first successful production deployment. Check that AI Features are enabled for this Netlify team.",
+      error: "No AI Gateway credentials are available. Deploy this function on Vercel (which supplies an OIDC token) or configure the supported Netlify AI Gateway runtime.",
     }, 503);
   }
 
@@ -53,9 +55,15 @@ export default async (req: Request, _context: Context) => {
     : "Analyse the supplied YouTube video and its audience comments. Summarise the actual content, extract key points, group recurring audience themes, estimate comment sentiment, and list unanswered audience questions. Do not infer facts not supported by the supplied material. Return JSON with summary, keyPoints (strings), themes (objects with name,count,examples), sentiment (positive,neutral,negative as percentages adding to 100), audienceQuestions (strings).";
 
   try {
-    const client = new OpenAI();
+    const useVercelGateway = Boolean(vercelGatewayToken && !netlifyGatewayAvailable);
+    const client = useVercelGateway
+      ? new OpenAI({
+          apiKey: vercelGatewayToken,
+          baseURL: "https://ai-gateway.vercel.sh/v1",
+        })
+      : new OpenAI();
     const completion = await client.chat.completions.create({
-      model: process.env.OPENAI_MODEL || "gpt-6-luna",
+      model: process.env.OPENAI_MODEL || (useVercelGateway ? "openai/gpt-4o-mini" : "gpt-6-luna"),
       response_format: { type: "json_object" },
       messages: [
         {

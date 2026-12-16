@@ -21,8 +21,8 @@
   },
   "include": [
     "src",
+    "api/**/*.ts",
     "vite.config.ts",
-    "netlify/functions/**/*.mts",
-    "worker/**/*.ts"
+    "netlify/functions/**/*.mts"
   ]
 }
